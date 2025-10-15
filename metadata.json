@@ -1,0 +1,5 @@
+{
+  "name": "Copy of Copy of Modern Block Editor",
+  "description": "A modern, block-based page editor inspired by WordPress Gutenberg, built with React, TypeScript, Tailwind CSS, and Zustand. It allows for visual page design using drag-and-drop content blocks.",
+  "requestFramePermissions": []
+}

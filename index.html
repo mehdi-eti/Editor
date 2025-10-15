@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modern Block Editor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            screens: {
+              'md': '782px',
+              'lg': '1024px',
+            },
+            colors: {
+              'brand-blue': '#3858E9',
+              'brand-dark': '#1E293B',
+              'brand-light': '#F1F5F9',
+              'brand-gray': '#64748B',
+            }
+          }
+        }
+      }
+    </script>
+  <style>
+    [contenteditable][data-placeholder]:empty:before {
+      content: attr(data-placeholder);
+      color: #9ca3af; /* tailwind gray-400 */
+      pointer-events: none;
+      display: block; /* For cursor positioning */
+    }
+    /* Styles for the "Large" Quote Block variation */
+    .wp-block-quote.is-style-large {
+        padding-left: 0;
+        text-align: center;
+    }
+    .wp-block-quote.is-style-large p {
+        font-size: 1.5rem;
+        font-weight: 300;
+        line-height: 1.6;
+    }
+    .wp-block-quote.is-style-large cite {
+        font-size: 1rem;
+        color: #64748B; /* brand-gray */
+        margin-top: 1em;
+        display: block;
+    }
+    .wp-block-quote.is-style-large p::before {
+        content: "“";
+        display: block;
+        font-size: 4rem;
+        font-family: serif;
+        color: #e5e7eb; /* gray-200 */
+        height: 1rem;
+    }
+    /* Style for highlighting a section on scroll */
+    @keyframes highlight-fade {
+      0% { box-shadow: 0 0 0 4px rgba(56, 88, 233, 0.4); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 88, 233, 0); }
+    }
+    .highlight-section-on-scroll {
+      animation: highlight-fade 1.5s ease-out;
+      /* Ensure element is above others if needed */
+      position: relative; 
+      z-index: 1;
+    }
+    /* Style for Paragraph Drop Cap */
+    .wp-block-paragraph.has-drop-cap::first-letter {
+      font-size: 3.5em;
+      font-weight: bold;
+      float: left;
+      line-height: 0.8;
+      margin-right: 0.1em;
+      margin-top: 0.05em;
+    }
+    /* Slider Styles */
+    .wp-block-custom-slider {
+        position: relative;
+        overflow: hidden;
+    }
+    .wp-block-custom-slider__slides--fade {
+        position: relative;
+    }
+    .wp-block-custom-slider__slides--slide {
+        display: flex;
+        transition: transform 0.5s ease-in-out;
+    }
+    .wp-block-custom-slider__slide {
+        flex: 0 0 100%;
+        width: 100%;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .wp-block-custom-slider__slide--fade {
+        width: 100%;
+        opacity: 0;
+        transition: opacity 0.7s ease-in-out;
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+    .wp-block-custom-slider__slide--fade.is-active {
+        position: relative;
+        opacity: 1;
+        z-index: 1;
+    }
+    .wp-block-custom-slider__arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 10;
+        background-color: rgba(0,0,0,0.5);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.2s;
+    }
+    .wp-block-custom-slider__arrow:hover {
+        background-color: rgba(0,0,0,0.8);
+    }
+    .wp-block-custom-slider__arrow--prev {
+        left: 16px;
+    }
+    .wp-block-custom-slider__arrow--next {
+        right: 16px;
+    }
+    .wp-block-custom-slider__dots {
+        position: absolute;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 8px;
+        z-index: 10;
+    }
+    .wp-block-custom-slider__dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    /* Header/Footer styles */
+    .is-sticky {
+        position: sticky;
+        top: 0;
+        z-index: 30; /* High z-index to stay on top */
+    }
+    /* Responsive stacking for footer columns */
+    @media (max-width: 781px) { /* md breakpoint */
+        .wp-block-custom-footer {
+            grid-template-columns: 1fr;
+        }
+    }
+  </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.545.0",
+    "zustand/": "https://aistudiocdn.com/zustand@^5.0.8/",
+    "zustand": "https://aistudiocdn.com/zustand@^5.0.8",
+    "uuid": "https://aistudiocdn.com/uuid@^13.0.0",
+    "framer-motion": "https://aistudiocdn.com/framer-motion@^12.23.24",
+    "react-contenteditable": "https://aistudiocdn.com/react-contenteditable@^3.3.7"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-brand-light">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
