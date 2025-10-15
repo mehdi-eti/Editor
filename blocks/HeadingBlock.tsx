@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { BlockEditProps, BlockSettingsProps } from '../types';
 import ContentEditable from 'react-contenteditable';
-import { AlignLeft, AlignCenter, AlignRight, AlignJustify, Settings, Palette, Link as LinkIcon, Type, CaseSensitive, Pilcrow, Code as CodeIcon, MoveVertical, ChevronsUpDown, CaseUpper } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { AlignLeft, AlignCenter, AlignRight, AlignJustify, Settings, Palette, Link as LinkIcon, Pilcrow, Code as CodeIcon, MoveVertical, ChevronsUpDown, CaseUpper } from 'lucide-react';
+
+import Icon from '@/components/ui/Icon';
 import { blockRegistry } from './index';
-import FontSizeControl from '../components/sidebar/FontSizeControl';
-import Icon from '../components/ui/Icon';
+import { BlockEditProps, BlockSettingsProps } from '@/types';
+import FontSizeControl from '@/components/sidebar/FontSizeControl';
 
 export const HeadingBlock: React.FC<BlockEditProps> = ({ block, onChange }) => {
   const {

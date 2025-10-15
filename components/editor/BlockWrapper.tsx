@@ -61,8 +61,8 @@ const BlockWrapper: React.FC<BlockWrapperProps> = ({ block, onRemove, onDuplicat
 			onClick={handleSelect}
 			onMouseEnter={() => setIsHovered(true)}
 			onMouseLeave={() => setIsHovered(false)}
-			className={`relative group transition-shadow duration-200 rounded-lg ${
-				isSelected && !onRemove ? "ring-2 ring-brand-blue ring-offset-2 shadow-md" : "hover:border-2"
+			className={`p-2 relative group transition-shadow duration-200 rounded-lg ${
+				isSelected && !onRemove ? "ring-2 ring-brand-blue ring-offset-2 shadow-md" : "hover:border-1 hover:shadow-lg"
 			}`}>
 			<BlockEditComponent block={block} onChange={(newAttributes) => updateBlockAttributes(block.id, newAttributes)} />
 
@@ -74,7 +74,7 @@ const BlockWrapper: React.FC<BlockWrapperProps> = ({ block, onRemove, onDuplicat
 						animate={{ opacity: 1, x: 0, scale: 1 }}
 						exit={{ opacity: 0, x: 10, scale: 0.9 }}
 						transition={{ duration: 0.15, ease: "easeOut" }}
-						className='absolute top-2 right-2 flex items-center bg-white rounded-full shadow-lg border border-gray-200 z-10'
+						className='absolute -top-10 right-0 flex items-center bg-white rounded-full shadow-lg border border-gray-200 z-10'
 						onClick={(e) => e.stopPropagation()} // Prevent block deselection
 					>
 						{/* Drag Handle - only for top-level blocks */}

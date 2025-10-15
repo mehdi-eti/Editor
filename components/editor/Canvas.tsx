@@ -26,7 +26,7 @@ const Canvas: React.FC = () => {
 		<div className='w-full h-full transition-all duration-300 ease-in-out' onClick={(e) => e.target === e.currentTarget && selectBlock(null)}>
 			<div
 				className={`${previewClasses[previewDevice]} bg-white rounded-lg shadow-lg min-h-full transition-all duration-300 ease-in-out mx-auto`}>
-				<div className='p-8 md:p-12' onClick={(e) => e.stopPropagation()}>
+				<div className='p-4 md:p-10' onClick={(e) => e.stopPropagation()}>
 					<Reorder.Group axis='y' values={blocks} onReorder={handleReorder} className='flex flex-col' style={{ gap: `${blockSpacing}px` }}>
 						{blocks.map((block) => (
 							<Reorder.Item key={block.id} value={block}>

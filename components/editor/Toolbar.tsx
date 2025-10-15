@@ -11,6 +11,7 @@ import Button from "../ui/Button";
 import { savePage } from "@/services/api";
 import useEditorStore from "@/store/editorStore";
 import TemplateManagerModal from "../templates/TemplateManagerModal";
+import TemplatePreview from "../templates/TemplatePreview";
 
 // Validates that the imported data is a proper array of Block objects.
 const isValidBlockArray = (data: any): data is Block[] => {
@@ -29,25 +30,25 @@ const isValidBlockArray = (data: any): data is Block[] => {
 };
 
 const Toolbar: React.FC = () => {
+	const { blocks, blockSpacing, previewDevice } = useEditorStore((state) => state.present);
 	const past = useEditorStore((state) => state.past);
 	const future = useEditorStore((state) => state.future);
 	const undo = useEditorStore((state) => state.undo);
 	const redo = useEditorStore((state) => state.redo);
-	const present = useEditorStore((state) => state.present);
 	const setBlocks = useEditorStore((state) => state.setBlocks);
-	const { blockSpacing, previewDevice } = useEditorStore((state) => state.present);
 	const setBlockSpacing = useEditorStore((state) => state.setBlockSpacing);
 	const setPreviewDevice = useEditorStore((state) => state.setPreviewDevice);
 
 	const [isJsonModalOpen, setIsJsonModalOpen] = useState(false);
 	const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
+	const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
 	const [jsonContent, setJsonContent] = useState("");
 	const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
 
 	const handleSave = async () => {
 		setSaveStatus("saving");
 		try {
-			await savePage(present.blocks);
+			await savePage(blocks);
 			setSaveStatus("saved");
 			setTimeout(() => setSaveStatus("idle"), 2000);
 		} catch (error) {
@@ -57,7 +58,7 @@ const Toolbar: React.FC = () => {
 	};
 
 	const handleOpenJsonModal = () => {
-		setJsonContent(JSON.stringify(present.blocks, null, 2));
+		setJsonContent(JSON.stringify(blocks, null, 2));
 		setIsJsonModalOpen(true);
 	};
 
@@ -134,7 +135,7 @@ const Toolbar: React.FC = () => {
 					</div>
 				</div>
 
-				<div className='absolute left-1/2 -translate-x-1/2 flex items-center gap-1 bg-gray-100 p-1 rounded-full'>
+				<div className='absolute left-1/2 -translate-x-1/2 flex items-center gap-1 bg-gray-100 p-1 rounded-xl'>
 					<Button
 						variant={previewDevice === "desktop" ? "secondary" : "ghost"}
 						size='sm'
@@ -177,7 +178,7 @@ const Toolbar: React.FC = () => {
 					<Button variant='ghost' size='md' onClick={handleOpenJsonModal}>
 						<Icon icon={Code} size={16} className='mr-2' /> JSON
 					</Button>
-					<Button variant='secondary' size='md'>
+					<Button variant='secondary' size='md' onClick={() => setIsPreviewModalOpen(true)}>
 						Preview
 					</Button>
 					<Button variant='primary' size='md' onClick={handleSave} disabled={saveStatus === "saving"}>
@@ -185,7 +186,7 @@ const Toolbar: React.FC = () => {
 					</Button>
 				</div>
 				<Modal isOpen={isJsonModalOpen} onClose={() => setIsJsonModalOpen(false)} title='Import/Export JSON'>
-					<div>
+					<div className='z-50'>
 						<h3 className='font-semibold mb-2'>Export</h3>
 						<p className='text-sm text-gray-500 mb-2'>Copy the JSON below to back up your page structure.</p>
 						<textarea readOnly value={jsonContent} className='w-full h-40 p-2 border rounded-md font-mono text-xs bg-gray-50' />
@@ -202,6 +203,9 @@ const Toolbar: React.FC = () => {
 							<Button onClick={handleImportJson}>Import</Button>
 						</div>
 					</div>
+				</Modal>
+				<Modal isOpen={isPreviewModalOpen} onClose={() => setIsPreviewModalOpen(false)} title='Site Preview'>
+					<TemplatePreview blocks={blocks} />
 				</Modal>
 			</header>
 			<TemplateManagerModal isOpen={isTemplateModalOpen} onClose={() => setIsTemplateModalOpen(false)} />

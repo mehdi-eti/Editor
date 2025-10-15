@@ -43,23 +43,16 @@ const BlockLibrary: React.FC = () => {
 	const blocks = useEditorStore((state) => state.present.blocks);
 
 	const [searchTerm, setSearchTerm] = useState("");
-	const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
-		new Set(["Text", "Media", "Layout"]) // Start with common categories open
-	);
+	const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set([""]));
 	const [hoveredBlock, setHoveredBlock] = useState<{ config: BlockConfig; rect: DOMRect } | null>(null);
 
-	const handleAddBlock = (type: string) => {
-		addBlock(type, blocks.length);
-	};
+	const handleAddBlock = (type: string) => addBlock(type, blocks.length);
 
 	const toggleCategory = (category: string) => {
 		setExpandedCategories((prev) => {
 			const newSet = new Set(prev);
-			if (newSet.has(category)) {
-				newSet.delete(category);
-			} else {
-				newSet.add(category);
-			}
+			if (newSet.has(category)) newSet.delete(category);
+			else newSet.add(category);
 			return newSet;
 		});
 	};
@@ -75,9 +68,7 @@ const BlockLibrary: React.FC = () => {
 
 		for (const block of Object.values(blockRegistry)) {
 			if (block.name.toLowerCase().includes(lowerCaseSearchTerm)) {
-				if (!categories[block.category]) {
-					categories[block.category] = [];
-				}
+				if (!categories[block.category]) categories[block.category] = [];
 				categories[block.category].push(block);
 			}
 		}
@@ -86,10 +77,10 @@ const BlockLibrary: React.FC = () => {
 
 	const popupStyle: React.CSSProperties = hoveredBlock
 		? {
+				zIndex: 50,
 				position: "fixed",
 				top: hoveredBlock.rect.top,
-				left: hoveredBlock.rect.right + 8, // 8px to the right of the button
-				zIndex: 50,
+				left: hoveredBlock.rect.right + 8,
 		  }
 		: {};
 
