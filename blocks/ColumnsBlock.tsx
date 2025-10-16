@@ -69,9 +69,9 @@ const LAYOUT_PRESETS: Record<number, { layout: string; label: string }[]> = {
 export const ColumnsBlock: React.FC<BlockEditProps> = ({ block, onChange }) => {
 	const {
 		innerBlocks = [],
-		layouts,
-		verticalAlignments,
-		gaps,
+		layouts = { lg: "50/50", md: "50/50", sm: "100" },
+		verticalAlignments = { lg: "top", md: "top", sm: "top" },
+		gaps = { lg: 16, md: 12, sm: 8 },
 		backgroundType,
 		backgroundColor,
 		gradient,
@@ -331,9 +331,9 @@ export const ColumnsSettings: React.FC<BlockSettingsProps> = ({ block, onChange 
 	const {
 		columns,
 		innerBlocks = [],
-		layouts,
-		verticalAlignments,
-		gaps,
+		layouts = { lg: "50/50", md: "50/50", sm: "100" },
+		verticalAlignments = { lg: "top", md: "top", sm: "top" },
+		gaps = { lg: 16, md: 12, sm: 8 },
 		backgroundType,
 		backgroundColor,
 		gradient,
@@ -382,7 +382,7 @@ export const ColumnsSettings: React.FC<BlockSettingsProps> = ({ block, onChange 
 	};
 
 	const handleAttributeChange = (key: "layouts" | "verticalAlignments" | "gaps", value: any) => {
-		const attributeGroup = block.attributes[key];
+		const attributeGroup = block.attributes[key] || {};
 		onChange({ [key]: { ...attributeGroup, [activeBreakpoint]: value } });
 	};
 

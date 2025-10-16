@@ -1,29 +1,43 @@
 /** @format */
 
-import React, { useState } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
+import { blockRegistry } from "../../blocks";
+import useEditorStore from "../../store/editorStore";
+import Icon from "../ui/Icon";
+import { Block, BlockConfig } from "../../types";
 import { Search, ChevronDown } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
-import Icon from "../ui/Icon";
-import { blockRegistry } from "@/blocks";
-import { Block, BlockConfig } from "@/types";
-import useEditorStore from "@/store/editorStore";
-
 // Component for the hover preview popup
 const BlockPreviewPopup: React.FC<{ blockConfig: BlockConfig }> = ({ blockConfig }) => {
+	// Local state to make the preview interactive
+	const [previewAttributes, setPreviewAttributes] = useState(blockConfig.defaultAttributes);
+
+	// Reset state if the hovered block changes
+	useEffect(() => {
+		setPreviewAttributes(blockConfig.defaultAttributes);
+	}, [blockConfig]);
+
 	const BlockEditComponent = blockConfig.edit;
 	const previewBlock: Block = {
 		id: `preview-popup-${blockConfig.type}`,
 		type: blockConfig.type,
-		attributes: blockConfig.defaultAttributes,
+		attributes: previewAttributes,
+	};
+
+	const handlePreviewChange = (newAttributes: Record<string, any>) => {
+		setPreviewAttributes((prev) => ({ ...prev, ...newAttributes }));
 	};
 
 	return (
-		<div className='bg-white rounded-lg shadow-xl border border-gray-200 w-72 pointer-events-none'>
+		<div className='bg-white rounded-lg shadow-xl border border-gray-200 w-72'>
 			{/* Preview Area */}
-			<div className='p-4 bg-gray-50 flex items-center justify-center overflow-hidden rounded-t-lg'>
+			<div className='p-4 bg-gray-50 flex items-center justify-center overflow-hidden rounded-t-lg relative'>
+				<div className='absolute top-2 right-2 bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-0.5 rounded-full z-10 select-none'>
+					Live Preview
+				</div>
 				<div className='w-full transform scale-90 origin-center'>
-					<BlockEditComponent block={previewBlock} onChange={() => {}} />
+					<BlockEditComponent block={previewBlock} onChange={handlePreviewChange} />
 				</div>
 			</div>
 
@@ -33,6 +47,7 @@ const BlockPreviewPopup: React.FC<{ blockConfig: BlockConfig }> = ({ blockConfig
 					<Icon icon={blockConfig.icon} size={18} className='text-brand-gray flex-shrink-0' />
 					<span className='text-sm font-medium text-brand-dark'>{blockConfig.name}</span>
 				</div>
+				<p className='text-xs text-gray-500 mt-2'>Interact with this preview. Click the block in the library to add it to your page.</p>
 			</div>
 		</div>
 	);
@@ -43,32 +58,64 @@ const BlockLibrary: React.FC = () => {
 	const blocks = useEditorStore((state) => state.present.blocks);
 
 	const [searchTerm, setSearchTerm] = useState("");
-	const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set([""]));
+	const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
+		new Set(["Text", "Media", "Layout"]) // Start with common categories open
+	);
 	const [hoveredBlock, setHoveredBlock] = useState<{ config: BlockConfig; rect: DOMRect } | null>(null);
+	const hidePopupTimeoutRef = useRef<number | null>(null);
 
-	const handleAddBlock = (type: string) => addBlock(type, blocks.length);
-
-	const toggleCategory = (category: string) => {
-		setExpandedCategories((prev) => {
-			const newSet = new Set(prev);
-			if (newSet.has(category)) newSet.delete(category);
-			else newSet.add(category);
-			return newSet;
-		});
-	};
-
-	const handleBlockHover = (e: React.MouseEvent<HTMLButtonElement>, config: BlockConfig) => {
+	const handleBlockHoverEnter = (e: React.MouseEvent<HTMLButtonElement>, config: BlockConfig) => {
+		if (hidePopupTimeoutRef.current) {
+			clearTimeout(hidePopupTimeoutRef.current);
+			hidePopupTimeoutRef.current = null;
+		}
 		const rect = e.currentTarget.getBoundingClientRect();
 		setHoveredBlock({ config, rect });
 	};
 
-	const categorizedBlocks = React.useMemo(() => {
+	const handleBlockHoverLeave = () => {
+		hidePopupTimeoutRef.current = window.setTimeout(() => {
+			setHoveredBlock(null);
+		}, 200); // Small delay to allow moving to the popup
+	};
+
+	const handlePopupMouseEnter = () => {
+		if (hidePopupTimeoutRef.current) {
+			clearTimeout(hidePopupTimeoutRef.current);
+			hidePopupTimeoutRef.current = null;
+		}
+	};
+
+	const handlePopupMouseLeave = () => {
+		setHoveredBlock(null);
+	};
+
+	const handleAddBlock = (type: string) => {
+		addBlock(type, blocks.length);
+		setHoveredBlock(null); // Close popup on click
+	};
+
+	const toggleCategory = (category: string) => {
+		setExpandedCategories((prev) => {
+			const newSet = new Set(prev);
+			if (newSet.has(category)) {
+				newSet.delete(category);
+			} else {
+				newSet.add(category);
+			}
+			return newSet;
+		});
+	};
+
+	const categorizedBlocks = useMemo(() => {
 		const categories: Record<string, BlockConfig[]> = {};
 		const lowerCaseSearchTerm = searchTerm.toLowerCase();
 
 		for (const block of Object.values(blockRegistry)) {
 			if (block.name.toLowerCase().includes(lowerCaseSearchTerm)) {
-				if (!categories[block.category]) categories[block.category] = [];
+				if (!categories[block.category]) {
+					categories[block.category] = [];
+				}
 				categories[block.category].push(block);
 			}
 		}
@@ -77,10 +124,10 @@ const BlockLibrary: React.FC = () => {
 
 	const popupStyle: React.CSSProperties = hoveredBlock
 		? {
-				zIndex: 50,
 				position: "fixed",
 				top: hoveredBlock.rect.top,
-				left: hoveredBlock.rect.right + 8,
+				left: hoveredBlock.rect.right + 8, // 8px to the right of the button
+				zIndex: 50,
 		  }
 		: {};
 
@@ -126,8 +173,8 @@ const BlockLibrary: React.FC = () => {
 												<button
 													key={config.type}
 													onClick={() => handleAddBlock(config.type)}
-													onMouseEnter={(e) => handleBlockHover(e, config)}
-													onMouseLeave={() => setHoveredBlock(null)}
+													onMouseEnter={(e) => handleBlockHoverEnter(e, config)}
+													onMouseLeave={handleBlockHoverLeave}
 													className='flex items-center gap-2 p-2 rounded-md hover:bg-gray-100 text-left transition-colors'>
 													<Icon icon={config.icon} size={18} className='text-brand-gray flex-shrink-0' />
 													<span className='text-sm text-brand-dark truncate'>{config.name}</span>
@@ -151,7 +198,9 @@ const BlockLibrary: React.FC = () => {
 						animate={{ opacity: 1, x: 0, scale: 1 }}
 						exit={{ opacity: 0, x: 10, scale: 0.95 }}
 						transition={{ duration: 0.15 }}
-						style={popupStyle}>
+						style={popupStyle}
+						onMouseEnter={handlePopupMouseEnter}
+						onMouseLeave={handlePopupMouseLeave}>
 						<BlockPreviewPopup blockConfig={hoveredBlock.config} />
 					</motion.div>
 				)}
